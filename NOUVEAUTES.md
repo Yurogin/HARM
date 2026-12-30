@@ -10,4 +10,5 @@ Une ligne par nouveauté : `- français // english`.
 
 ## 1.0.1
 
+- Saut mural : un seul rebond par mur, il faut changer de mur (ou toucher le sol) pour rebondir encore // Wall jump: one bounce per wall, switch walls (or touch the ground) to bounce again
 - Tes propres musiques : trois petits bugs du lecteur corrigés // Your own music: three small player bugs fixed

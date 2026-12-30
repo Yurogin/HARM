@@ -213,7 +213,7 @@ const ANGLAIS = {
   " musiques ajoutées": " tracks added",
   "Musique ajoutée": "Track added",
   "Aucun fichier audio reconnu": "No audio file recognised",
-  "{0} bouger. {1} sauter, encore en l'air pour le double saut, contre un mur pour rebondir. {2} esquiver. {3} glisser, ou plonger en l'air. {4} tronçonneuse.": "{0} to move. {1} to jump, again in mid-air for a double jump, against a wall to bounce off. {2} to dash. {3} to slide, or slam from the air. {4} for the chainsaw.",
+  "{0} bouger. {1} sauter, encore en l'air pour le double saut, contre un mur pour rebondir (une fois par mur). {2} esquiver. {3} glisser, ou plonger en l'air. {4} tronçonneuse.": "{0} to move. {1} to jump, again in mid-air for a double jump, against a wall to bounce off (once per wall). {2} to dash. {3} to slide, or slam from the air. {4} for the chainsaw.",
   "Copié": "Copied",
   "Copier": "Copy",
   "Impossible de lancer la 3D : active l'accélération matérielle (WebGL 2) du navigateur.": "Can't start 3D: turn on hardware acceleration (WebGL 2) in your browser.",
