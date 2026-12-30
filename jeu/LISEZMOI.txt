@@ -1,0 +1,22 @@
+HARM
+
+--- Français ---
+Jouer seul : ouvre index.html dans Chrome ou Edge.
+
+Jouer à plusieurs sur le même réseau (il faut Node.js sur un seul PC) :
+  1. Dans ce dossier, lance : node serveur.js
+  2. Chacun ouvre l'adresse complète affichée (elle contient le code d'accès), choisit « En ligne » et la même map.
+  La connexion n'est pas chiffrée : à réserver à un réseau de confiance. Par internet, passe par le client Windows et Steam.
+
+Langue : bouton « English / Français » dans le menu.
+Changer ou créer une map : tout est dans maps.js. Textes anglais : langue.js.
+
+--- English ---
+Play alone: open index.html in Chrome or Edge.
+
+Play together on the same network (Node.js needed on one PC only):
+  1. In this folder, run: node serveur.js
+  2. Everyone opens the full address it prints (it contains the access code), picks "Online" and the same map.
+  The connection is not encrypted: use it on a network you trust. Over the internet, use the Windows client and Steam.
+
+Language: "English / Français" button in the menu.
