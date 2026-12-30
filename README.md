@@ -51,6 +51,6 @@ Le jeu utilise l'AppID 480 (Spacewar), l'application de test de Valve : pratique
 | `jeu/` | le jeu (jouable aussi en ouvrant `index.html`) ; textes anglais dans `langue.js` |
 | `client/` | fenêtre, lanceur, icône |
 | `interne/` | mises à jour et Steam |
-| `outils/` | création des clés, construction et signature |
+| `outils/` | création des clés, construction et signature ; tournage du trailer ([mode d'emploi](outils/trailer/README.md)) |
 | `docs/` | trailer du README (`trailer.webp` : aperçu animé, `trailer.mp4` : vidéo complète) |
 | `essais/` | faux Steam et vérification des structures, pour les tests |
