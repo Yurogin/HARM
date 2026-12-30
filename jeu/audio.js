@@ -1,7 +1,7 @@
 'use strict';
 /* HARM - son : effets synthétisés, trois morceaux joués en direct, et lecteur pour les musiques du joueur. */
 const Snd = (() => {
-  let ctx, master, sfxBus, musBus, musLP, gtrL, gtrR, cleanBus, drumBus, bassBus, lead;
+  let ctx, muted = false, master, sfxBus, musBus, musLP, gtrL, gtrR, cleanBus, drumBus, bassBus, lead;
   const buf = {}, notes = {};
   let voices = 0;
   const vol = { master: .8, sfx: .8, music: .6 };
@@ -136,7 +136,7 @@ const Snd = (() => {
     return s;
   }
   function tick() {
-    if (!ctx || !mus.on || mus.mode !== 'game' || ctx.state !== 'running') return;
+    if (!ctx || muted || !mus.on || mus.mode !== 'game' || ctx.state !== 'running') return;
     mus.intensity += (mus.want - mus.intensity) * .06;
     const t = TRACKS[mus.track], dt = 60 / t.bpm / 4, now = ctx.currentTime;
     if (mus.next < now) mus.next = now + .05;
@@ -200,14 +200,19 @@ const Snd = (() => {
       ownIdx = i; if (!ctx) init();
       if (!el) { el = new Audio(); elSrc = ctx.createMediaElementSource(el); elSrc.connect(musLP); el.onended = () => next(); el.onerror = () => { if (el.src) { api.onTrack(tr('Fichier illisible, retour à la bande-son')); select('game', 0); } }; }
       if (el._u) URL.revokeObjectURL(el._u);
-      el.src = el._u = URL.createObjectURL(own[i].blob); el.play().catch(() => {});
+      el.src = el._u = URL.createObjectURL(own[i].blob); if (!muted) el.play().catch(() => {});
     }
-    api.onTrack('♪ ' + current());
+    if (!muted) api.onTrack('♪ ' + current());
   }
   const current = () => mus.mode === 'own' && own[ownIdx] ? own[ownIdx].name : TRACKS[mus.track].name;
   function next() {
     if (mus.mode === 'own') return ownIdx + 1 < own.length ? select('own', ownIdx + 1) : select('own', 0);
     select('game', (mus.track + 1) % TRACKS.length);
+  }
+
+  function mute(on) { // coupe net, et reprend là où on en était
+    muted = on; if (ctx) musBus.gain.setTargetAtTime(on ? 0 : vol.music, ctx.currentTime, .02);
+    api.pauseAll(on);
   }
 
   function init() {
@@ -216,7 +221,7 @@ const Snd = (() => {
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -6; comp.ratio.value = 3; comp.release.value = .2;
     master = gain(vol.master); chain(master, comp, ctx.destination);
     sfxBus = gain(vol.sfx); sfxBus.connect(master);
-    musBus = gain(vol.music); musBus.connect(master);
+    musBus = gain(muted ? 0 : vol.music); musBus.connect(master);
     musLP = filt('lowpass', 20000, .5); musLP.connect(musBus);
     gtrL = amp(-.75); gtrR = amp(.75);
     bassBus = chain(gain(.8), shaper(2.2), filt('lowpass', 1300), gain(.42), musLP);
@@ -234,12 +239,12 @@ const Snd = (() => {
 
   const ear = { x: 0, y: 0, z: 0, rx: 1, rz: 0 }, lastPlay = {};
   const api = {
-    TRACKS, own, mus, init, loadOwn, addFiles, removeOwn, select, next, current, ear, onTrack() {},
+    TRACKS, own, mus, init, loadOwn, addFiles, removeOwn, select, next, mute, current, ear, onTrack() {},
     get ownIdx() { return ownIdx; },
-    volumes(v) { Object.assign(vol, v); if (!ctx) return; const t = ctx.currentTime; master.gain.setTargetAtTime(vol.master, t, .03); sfxBus.gain.setTargetAtTime(vol.sfx, t, .03); musBus.gain.setTargetAtTime(vol.music, t, .03); },
+    volumes(v) { Object.assign(vol, v); if (!ctx) return; const t = ctx.currentTime; master.gain.setTargetAtTime(vol.master, t, .03); sfxBus.gain.setTargetAtTime(vol.sfx, t, .03); musBus.gain.setTargetAtTime(muted ? 0 : vol.music, t, .03); },
     muffle(on) { if (ctx) musLP.frequency.setTargetAtTime(on ? 420 : 20000, ctx.currentTime, .12); },
     intensity(v) { mus.want = v; },
-    pauseAll(on) { if (!el || mus.mode !== 'own') return; if (on) el.pause(); else if (el.paused) el.play().catch(() => {}); },
+    pauseAll(on) { if (!el || mus.mode !== 'own') return; if (on) el.pause(); else if (el.paused && !muted) el.play().catch(() => {}); },
     play(name, pos, v = 1, rate = 1) {
       if (!ctx || !buf[name] || voices > 40) return;
       const now = ctx.currentTime; if (now - (lastPlay[name] || 0) < .025) return; lastPlay[name] = now;

@@ -10,7 +10,8 @@ Une ligne par nouveauté : `- français // english`.
 
 ## 1.0.1
 
-- Nouveau menu : Jouer ou En ligne, puis carte, mode, difficulté et Lancer, avec le décor en plein écran // New menu: Play or Online, then map, mode, difficulty and Start, with the scene in full screen
+- Nouveau menu : Jouer ou En ligne, puis le mode et la carte au centre, avec les côtés pour faire défiler // New menu: Play or Online, then the mode and map in the centre, with the sides to flip through
+- Touche M et bouton dans les menus pour couper la musique d'un coup // M key and a menu button to turn the music off instantly
 - Son moins fatigant : guitares et cymbales adoucies, moins d'écho // Easier on the ears: softer guitars and cymbals, less echo
 - Saut mural : un seul rebond par mur, il faut changer de mur (ou toucher le sol) pour rebondir encore // Wall jump: one bounce per wall, switch walls (or touch the ground) to bounce again
 - Tes propres musiques : trois petits bugs du lecteur corrigés // Your own music: three small player bugs fixed
