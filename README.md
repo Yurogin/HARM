@@ -4,9 +4,9 @@ FPS rétro rapide, en français et en anglais. Client Windows léger (WebView2, 
 
 *Fast retro FPS in French and English, with a lightweight Windows client, signed updates and online play through Steam.*
 
-[![Trailer de HARM](docs/trailer.webp)](docs/trailer.mp4)
+[![Trailer de HARM](docs/trailer.webp)](docs/trailer.mp4?raw=true)
 
-*Clique sur l'image pour voir le trailer avec le son. / Click the image to watch the trailer with sound.*
+*Clique sur l'image pour télécharger le trailer avec le son (41 s, 7,7 Mo). / Click the image to download the trailer with sound (41 s, 7.7 MB).*
 
 ## Jouer
 
