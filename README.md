@@ -4,6 +4,10 @@ FPS rétro rapide, en français et en anglais. Client Windows léger (WebView2, 
 
 *Fast retro FPS in French and English, with a lightweight Windows client, signed updates and online play through Steam.*
 
+[![Trailer de HARM](docs/trailer.webp)](docs/trailer.mp4)
+
+*Clique sur l'image pour voir le trailer avec le son. / Click the image to watch the trailer with sound.*
+
 ## Jouer
 
 Télécharge `HARM.exe` dans les [Releases](../../releases/latest), pose-le où tu veux et lance-le. Il se met à jour tout seul.
@@ -48,4 +52,5 @@ Le jeu utilise l'AppID 480 (Spacewar), l'application de test de Valve : pratique
 | `client/` | fenêtre, lanceur, icône |
 | `interne/` | mises à jour et Steam |
 | `outils/` | création des clés, construction et signature |
+| `docs/` | trailer du README (`trailer.webp` : aperçu animé, `trailer.mp4` : vidéo complète) |
 | `essais/` | faux Steam et vérification des structures, pour les tests |
