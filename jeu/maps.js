@@ -3,7 +3,7 @@
    box(x0,y0,z0, x1,y1,z1, texture, dessus) · lamp/light(x,y,z, …, portée, couleur) · pad(départ → arrivée, sommet) · it(objet, x,y,z) · spawn(x,y,z) · haz(type, hauteur, x0,z0,x1,z1)
    La map tient dans un carré de 64 m (-32 à 32). `race` : points de passage du mode course. */
 const MAPS = {
-  forge: { name: tr('La Forge'), txt: tr('La classique : lave, galeries et bastion.'), top: 6.5, bossY: 5,
+  forge: { name: tr('La Forge'), top: 6.5, bossY: 5,
     fog: [.075, .05, .075], sky: [[.1, .05, .09], [.42, .2, .17], [.05, .03, .07]], amb: [.2, .17, .23],
     build({ box, light, lamp, pad, it, spawn, haz }) {
   // sol autour de la fosse
@@ -73,7 +73,7 @@ const MAPS = {
   return { cam: [21, 7.5, 3], start: [0, 0, 13, 0], tele: { x: 0, y: 0, z: 30.6, to: new V3(0, 5, -29), yaw: Math.PI }, race: [[0, 0, 0], [27, 2.5, 0], [19, 5, -27], [0, 5, -27], [-29, 4.5, -16], [-27, 4, 0], [9, 6, 25], [0, 0, 24]] };
     } },
 
-  puits: { name: tr('Le Puits'), txt: tr("Trente mètres à grimper au-dessus de la lave."), top: 31, bossY: 6,
+  puits: { name: tr('Le Puits'), top: 31, bossY: 6,
     fog: [.06, .05, .11], sky: [[.05, .06, .13], [.2, .18, .4], [.03, .03, .09]], amb: [.19, .18, .27],
     build({ box, light, lamp, pad, it, spawn, haz }) {
       // sol, fosse de lave, enceinte
@@ -109,7 +109,7 @@ const MAPS = {
       return { cam: [12.5, 15, 15], start: [-4, 0, 15, -.35], race: [[12, 6, -17], [16, 12, -6], [2, 18, -18], [-16, 24, -5], [-4, 30, 4], [0, 15, -3], [0, 6, 18]] };
     } },
 
-  toits: { name: tr('Les Toits'), txt: tr('Des immeubles, du vide et des néons.'), top: 18.5, bossY: 20,
+  toits: { name: tr('Les Toits'), top: 18.5, bossY: 20,
     fog: [.07, .05, .14], sky: [[.07, .05, .16], [.34, .17, .4], [.04, .03, .11]], amb: [.24, .2, .34],
     build({ box, light, lamp, pad, it, spawn, haz, stairs }) {
       haz('void', -15, -32, -32, 32, 32);

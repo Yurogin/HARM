@@ -6,14 +6,13 @@
 html,body{margin:0;height:100%;overflow:hidden;background:var(--deep) url(fond.png) right center/auto 100% no-repeat;image-rendering:pixelated;color:var(--ink);font:22px/1.35 VT323,monospace;user-select:none}
 main{position:relative;height:100%;width:min(560px,62%);background:var(--deep);padding:clamp(28px,7vh,72px) 48px 30px;display:flex;flex-direction:column}
 main:after{content:"";position:absolute;left:100%;top:0;bottom:0;width:32px;background:conic-gradient(var(--deep) 25%,transparent 0 50%,var(--deep) 0 75%,transparent 0) 0 0/8px 8px}
-h1{font:clamp(84px,17vh,150px)/.85 "Jacquard 24",serif;margin:0 0 .28em;color:var(--hot);text-shadow:4px 4px 0 #8c3018,8px 8px 0 #4a1a2a}
+h1{font:clamp(84px,17vh,150px)/.85 "Jacquard 24",serif;margin:auto 0 .28em;color:var(--hot);text-shadow:4px 4px 0 #8c3018,8px 8px 0 #4a1a2a}
 button{font:inherit;color:var(--ink);background:var(--stone);border:0;padding:8px 18px;min-height:44px;cursor:pointer;box-shadow:inset 0 2px #55424c,inset 0 -3px #241a2c}
 button:hover:not(:disabled){background:#55424c}button:active:not(:disabled){transform:translateY(2px)}button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #jouer{align-self:flex-start;min-width:260px;padding:14px 28px 16px;background:var(--rust);font:46px/1 "Jacquard 24",serif;box-shadow:inset 0 3px #ec8a34,inset 0 -4px #8c3018}#jouer:hover:not(:disabled){background:#ec8a34}
 #maj{margin:16px 0 0;min-height:30px;color:var(--dim)}#maj.err{color:#ec8a34}
-#relancer{margin-top:10px;align-self:flex-start}
-#notes{margin:22px 0 0;padding:0;list-style:none;overflow:auto;flex:1;color:var(--dim)}#notes li{padding-left:20px;position:relative;margin-bottom:4px}#notes li:before{content:"";position:absolute;left:0;top:11px;width:8px;height:8px;background:var(--rust)}
-footer{display:flex;gap:22px;align-items:center;color:var(--dim)}#steam:before{content:"";display:inline-block;width:10px;height:10px;margin-right:9px;background:#77605c}#steam.ok:before{background:#a8d058}
+#maj:empty:has(+#relancer:not([hidden])){display:none}#relancer{margin-top:16px;align-self:flex-start}
+footer{margin-top:auto;display:flex;gap:22px;align-items:center;color:var(--dim)}#steam:before{content:"";display:inline-block;width:10px;height:10px;margin-right:9px;background:#77605c}#steam.ok:before{background:#a8d058}
 </style></head><body>
-<main><h1>HARM</h1><button id="jouer" type="button">Jouer</button><p id="maj" role="status">Recherche de mise à jour…</p><button id="relancer" type="button" hidden>Redémarrer pour finir</button><ul id="notes"></ul><footer><span id="version"></span><span id="steam">Steam</span><button id="langue" type="button"></button></footer></main>
+<main><h1>HARM</h1><button id="jouer" type="button">Jouer</button><p id="maj" role="status">Mise à jour…</p><button id="relancer" type="button" hidden>Mettre à jour</button><footer><span id="version"></span><span id="steam">Steam</span><button id="langue" type="button"></button></footer></main>
 <script src="lanceur.js"></script></body></html>

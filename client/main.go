@@ -42,7 +42,6 @@ type appli struct {
 	verrou  sync.Mutex
 	jeu     maj.Paquet
 	version string
-	notes   []string
 	etat    map[string]any
 	steamE  any
 	encours bool
@@ -81,9 +80,7 @@ func main() {
 	// le jeu : la version installée si elle est intacte et plus récente que celle livrée avec le client
 	a.jeu, a.version = paquetDorigine()
 	if m, p, ok := a.maj.Installe(); ok && maj.PlusRecent(m.Version, a.version) {
-		a.jeu, a.version, a.notes = p, m.Version, m.Notes
-	} else if ok && m.Version == a.version {
-		a.notes = m.Notes
+		a.jeu, a.version = p, m.Version
 	}
 	a.etat = map[string]any{"t": "maj", "etat": "cherche"}
 
@@ -258,7 +255,7 @@ func (a *appli) commande(t string) {
 	switch c.C {
 	case "etat":
 		a.verrou.Lock()
-		v := map[string]any{"t": "infos", "version": a.version, "client": versionClient(), "notes": a.notes, "maj": a.etat, "steam": a.steamE}
+		v := map[string]any{"t": "infos", "version": a.version, "client": versionClient(), "maj": a.etat, "steam": a.steamE}
 		a.verrou.Unlock()
 		a.versPage(v)
 	case "maj":
@@ -340,7 +337,7 @@ func (a *appli) mettreAJour() {
 			return
 		}
 		a.verrou.Lock()
-		a.jeu, a.version, a.notes = p, m.Version, m.Notes
+		a.jeu, a.version = p, m.Version
 		a.verrou.Unlock()
 		a.commande(`{"c":"etat"}`)
 	}

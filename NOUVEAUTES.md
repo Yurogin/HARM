@@ -22,3 +22,7 @@ Une ligne par nouveauté : `- français // english`.
 - Tronçonneuse : un vrai moteur, qui force quand il découpe // Chainsaw: a proper engine that strains as it cuts
 - Un petit son discret sur les boutons des menus // A small, quiet sound on menu buttons
 - Musiques plus calmes : plus lentes, guitares et batterie en retrait, notes claires devant // Calmer music: slower, guitars and drums pulled back, clean notes up front
+
+## 1.0.3
+
+- Menus et lanceur épurés // Cleaner menus and launcher
