@@ -15,11 +15,8 @@ En ligne : ouvre Steam, choisis « En ligne », crée une partie et donne le cod
 1. Modifie le jeu dans `jeu/`.
 2. Ajoute une section dans `NOUVEAUTES.md` : `## 1.1.0`, puis des lignes `- français // english`.
 3. Si `client/` ou `interne/` a changé, augmente aussi `client/VERSION`.
-4. Commit, puis :
-
-```bash
-git tag v1.1.0 && git push && git push --tags
-```
+4. Commit et push sur `main`.
+5. Sur GitHub : onglet Actions, « Publier », « Run workflow », tape `1.1.0`. (Ou en ligne de commande : `git tag v1.1.0 && git push --tags`.)
 
 GitHub construit, signe et met en ligne. Au prochain lancement, chaque client prend la nouvelle version.
 

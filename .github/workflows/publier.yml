@@ -1,9 +1,17 @@
 name: Publier
 on:
+  workflow_dispatch: # bouton « Run workflow » dans l'onglet Actions
+    inputs:
+      version:
+        description: Numéro de version, par exemple 1.1.0
+        required: true
   push:
     tags: ['v*']
 permissions:
   contents: write
+concurrency: publier
+env:
+  DEMANDE: ${{ inputs.version || github.ref_name }}
 jobs:
   publier:
     runs-on: ubuntu-latest
@@ -14,12 +22,20 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: stable
+      - name: Vérifier le numéro et la clé
+        env:
+          HARM_CLE: ${{ secrets.HARM_CLE }}
+        run: |
+          v="${DEMANDE#v}"
+          if ! [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "::error::Numéro attendu : 1.1.0"; exit 1; fi
+          if [ -z "$HARM_CLE" ]; then echo "::error::Il manque le secret HARM_CLE (Settings, Secrets and variables, Actions)."; exit 1; fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
       - name: Tests
         run: go test ./interne/...
       - name: Le client a changé, son numéro aussi ?
         run: |
-          avant=$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)
-          [ -z "$avant" ] && exit 0
+          avant=$(git describe --tags --abbrev=0 --exclude "v$VERSION" HEAD 2>/dev/null || true)
+          if [ -z "$avant" ]; then exit 0; fi
           if ! git diff --quiet "$avant" HEAD -- client interne go.mod ':!client/VERSION' && git diff --quiet "$avant" HEAD -- client/VERSION; then
             echo "::error::client/ ou interne/ a changé depuis $avant : augmente le numéro dans client/VERSION."
             exit 1
@@ -27,8 +43,8 @@ jobs:
       - name: Construire et signer
         env:
           HARM_CLE: ${{ secrets.HARM_CLE }}
-        run: go run ./outils/publier "$GITHUB_REF_NAME"
+        run: go run ./outils/publier "$VERSION"
       - name: Mettre en ligne
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" sortie/maj.json sortie/jeu.pak sortie/HARM.exe --title "HARM $GITHUB_REF_NAME" --generate-notes
+        run: gh release create "v$VERSION" sortie/maj.json sortie/jeu.pak sortie/HARM.exe --target "$GITHUB_SHA" --title "HARM $VERSION" --generate-notes --latest
