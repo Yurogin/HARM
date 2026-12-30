@@ -87,7 +87,7 @@ const Snd = (() => {
   function makeDrums() {
     make('kick', .32, (t, s) => clip(osc(s, 170 * E(-t * 32) + 46) * 1.7 * E(-t * 11) + noise() * .5 * E(-t * 210)));
     make('snare', .26, (t, s) => clip(noise() * 1.1 * E(-t * 17) + osc(s, 195) * .8 * E(-t * 24)));
-    make('hat', .06, (t, s) => { const x = noise(), y = x - s.l; s.l = x; return y * .4 * E(-t * 62); });
+    make('hat', .06, (t, s) => { const x = noise(); s.p += (x - s.l2 - s.p) * .6; s.l2 = x; return s.p * .4 * E(-t * 75); }); // aigus arrondis, plus court
     make('crash', 1.4, (t, s) => { const x = noise(), y = x - s.l; s.l = x; return y * .45 * E(-t * 3.2); });
     make('tom', .3, (t, s) => clip(osc(s, 150 * E(-t * 8) + 60) * 1.3 * E(-t * 11)));
   }
@@ -101,8 +101,8 @@ const Snd = (() => {
   const chain = (...n) => { for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]); return n[0]; };
   function amp(pan) { // tête d'ampli + baffle
     const p = ctx.createStereoPanner(); p.pan.value = pan;
-    const out = gain(.2);
-    const head = chain(gain(1), filt('highpass', 110), shaper(16), filt('peaking', 700, 1, -5), filt('peaking', 2400, 1, 4), filt('lowpass', 4600), filt('lowpass', 5200), out, p, musLP);
+    const out = gain(.16);
+    const head = chain(gain(1), filt('highpass', 110), shaper(9), filt('peaking', 650, 1, -4), filt('peaking', 2400, 1.2, -3), filt('lowpass', 3600), filt('lowpass', 5200), out, p, musLP);
     return { in: head, out };
   }
 
@@ -156,7 +156,7 @@ const Snd = (() => {
         if (sec.s[i] === 'x') playAt(buf.snare, w, drumBus, .8);
         if (i === 0 && mus.sec % 2 === 0) playAt(buf.crash, w, drumBus, .5);
       } else if (i % 8 === 0) playAt(buf.kick, w, drumBus, .4);
-      if (sec.h[i] === 'x' && (hot || i % 4 === 0)) playAt(buf.hat, w, drumBus, i % 4 ? .35 : .6);
+      if (sec.h[i] === 'x' && (hot || i % 4 === 0)) playAt(buf.hat, w, drumBus, i % 4 ? .2 : .35);
       if (hot && mus.sec % 4 === 3 && i >= sec.g.length - 4) playAt(buf.tom, w, drumBus, .6, 1.5 - (i - sec.g.length + 4) * .2);
       mus.next += dt;
       if (++mus.step >= sec.g.length) { mus.step = 0; if (++mus.sec >= t.order.length) mus.sec = 0; }
@@ -213,16 +213,16 @@ const Snd = (() => {
   function init() {
     if (ctx) { ctx.resume(); return; }
     ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 5; comp.release.value = .12;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -6; comp.ratio.value = 3; comp.release.value = .2;
     master = gain(vol.master); chain(master, comp, ctx.destination);
     sfxBus = gain(vol.sfx); sfxBus.connect(master);
     musBus = gain(vol.music); musBus.connect(master);
     musLP = filt('lowpass', 20000, .5); musLP.connect(musBus);
     gtrL = amp(-.75); gtrR = amp(.75);
     bassBus = chain(gain(.8), shaper(2.2), filt('lowpass', 1300), gain(.42), musLP);
-    drumBus = gain(.62); drumBus.connect(musLP);
+    drumBus = gain(.5); drumBus.connect(musLP);
     cleanBus = gain(.8); lead = filt('highpass', 260);
-    const dl = ctx.createDelay(1); dl.delayTime.value = .24; const fb = gain(.38), wet = gain(.45);
+    const dl = ctx.createDelay(1); dl.delayTime.value = .24; const fb = gain(.28), wet = gain(.25);
     cleanBus.connect(lead); lead.connect(musLP); lead.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(musLP);
     makeSfx(); makeDrums();
     for (const t of TRACKS) for (const k in t.sec) { // tout préparer d'avance : pas d'à-coup en jeu

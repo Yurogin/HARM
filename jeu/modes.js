@@ -116,7 +116,7 @@ const Net = (() => {
     const h = window.hote, etat = m => { if (!m) return; S.pret = m.pret; S.texte = m.erreur; kind = m.pret ? 'steam' : null; if (m.pret && m.nom) nick = str(m.nom) || nick; wait = false; onCount(); if (m.pret) S.lister(); };
     S.dire = (c, o) => h.dire(c, { proto: PROTO, ...o }); S.lister = () => S.dire('parties'); wait = true;
     h.sur('steam', etat); h.sur('infos', m => etat(m.steam)); h.sur('parties', m => { S.parties = m.l; onCount(); }); h.sur('amis', m => { S.amis = m.l; onCount(); }); h.sur('invite', m => { S.invite = m.ok ? m.id : ''; onCount(); });
-    h.sur('echec', m => { S.texte = m.texte; S.encours = false; onCount(); }); h.sur('perdu', m => { S.texte = m.texte; if (G.mp) Game.quit(); });
+    h.sur('echec', m => { S.texte = m.texte; S.encours = false; if (!$('main').hidden) Menu.setup(true); onCount(); }); h.sur('perdu', m => { S.texte = m.texte; if (G.mp) { Game.quit(); Menu.setup(true); } });
     h.sur('salon', m => { S.encours = false; S.texte = ''; S.code = m.code; if (G.state !== 'menu') { clear(); G.mp = false; Game.quit(); } if (!Object.hasOwn(MAPS, m.carte)) { S.dire('quitter'); S.texte = tr('Cette partie utilise une map que tu n\'as pas.'); return onCount(); } myId = m.moi; noms.clear(); evs = []; seq = 0; pend.clear(); if (World.map.id !== m.carte) Game.setMap(m.carte); Snd.init(); Game.play('net'); });
     h.sur('membres', m => { noms.clear(); for (const p of m.l) noms.set(p.id, str(p.nom) || tr('Joueur')); for (const id of [...peers.keys()]) if (!noms.has(id)) drop(id); });
     h.sur('etat', m => { if (G.mp && noms.has(m.id)) heard(m.id, m.s); }); h.dire('etat');
