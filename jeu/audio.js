@@ -192,11 +192,12 @@ const Snd = (() => {
     if (playing) select('game', 0);
   }
   function select(mode, i) {
+    if (mode === 'own' && !own[i]) { mode = 'game'; i = mus.track; } // plus de musique à soi : retour à la bande-son
     if (el) el.pause();
     mus.mode = mode; mus.on = true;
     if (mode === 'game') { mus.track = i; mus.sec = mus.step = 0; mus.next = 0; }
-    else if (ctx) {
-      ownIdx = i;
+    else {
+      ownIdx = i; if (!ctx) init();
       if (!el) { el = new Audio(); elSrc = ctx.createMediaElementSource(el); elSrc.connect(musLP); el.onended = () => next(); el.onerror = () => { if (el.src) { api.onTrack(tr('Fichier illisible, retour à la bande-son')); select('game', 0); } }; }
       if (el._u) URL.revokeObjectURL(el._u);
       el.src = el._u = URL.createObjectURL(own[i].blob); el.play().catch(() => {});
@@ -238,7 +239,7 @@ const Snd = (() => {
     volumes(v) { Object.assign(vol, v); if (!ctx) return; const t = ctx.currentTime; master.gain.setTargetAtTime(vol.master, t, .03); sfxBus.gain.setTargetAtTime(vol.sfx, t, .03); musBus.gain.setTargetAtTime(vol.music, t, .03); },
     muffle(on) { if (ctx) musLP.frequency.setTargetAtTime(on ? 420 : 20000, ctx.currentTime, .12); },
     intensity(v) { mus.want = v; },
-    pauseAll(on) { if (el && mus.mode === 'own' && !on && el.paused) el.play().catch(() => {}); },
+    pauseAll(on) { if (!el || mus.mode !== 'own') return; if (on) el.pause(); else if (el.paused) el.play().catch(() => {}); },
     play(name, pos, v = 1, rate = 1) {
       if (!ctx || !buf[name] || voices > 40) return;
       const now = ctx.currentTime; if (now - (lastPlay[name] || 0) < .025) return; lastPlay[name] = now;

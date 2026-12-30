@@ -7,3 +7,7 @@ Une ligne par nouveauté : `- français // english`.
 - Client Windows léger avec mises à jour automatiques // Lightweight Windows client with automatic updates
 - Parties en ligne par Steam : code privé, amis ou publiques // Online games through Steam: private code, friends or public
 - Jeu en français et en anglais // Game in French and English
+
+## 1.0.1
+
+- Tes propres musiques : trois petits bugs du lecteur corrigés // Your own music: three small player bugs fixed
