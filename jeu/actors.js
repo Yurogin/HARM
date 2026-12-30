@@ -138,7 +138,7 @@ const FXW = { t: 0 };
 function hitscan(o, d, max, dmg, kb, spark = true) {
   const w = World.ray(o.x, o.y, o.z, d.x, d.y, d.z, max), wt = w.t, wh = w.hit, n = w.n.clone(), h = rayMobs(o, d, wt), end = o.clone().addScaledVector(d, h.t);
   if (h.m) { FX.burst(end, 5, 3, FX.BLOOD, .06, .5); hurtMob(h.m, dmg, pl, d.clone().multiplyScalar(kb), end); }
-  else if (wh && spark) { FX.burst(end, 4, 3, [0xffd080, 0x908070, 0x605040], .045, .35, 1); FX.decal(end, n, .12, 0x120c08, .8); if (Math.random() < .2) Snd.play('ric', end, .5); }
+  else if (wh && spark) { FX.burst(end, 4, 3, [0xffd080, 0x908070, 0x605040], .045, .35, 1); FX.decal(end, n, .12, 0x120c08, .8); if (Math.random() < .35) Snd.play('ric', end, .6); }
   return { end, m: h.m, n, hit: wh };
 }
 function fire() {
@@ -171,7 +171,7 @@ function sawMove(dt) { // la ruée remplace les déplacements ; intouchable pend
   const m = pl.sawM; pl.sawT -= dt; if (m.dead || pl.sawT <= 0) { pl.sawM = null; if (!m.dead) pl.saw++; pl.vel.multiplyScalar(.3); return; }
   const d = _d.set(m.pos.x - pl.pos.x, m.pos.y + (m.type === 'boss' ? 1 : 0) - pl.pos.y, m.pos.z - pl.pos.z), l = d.length(); const ty = Math.atan2(-d.x, -d.z) - pl.yaw; pl.yaw += Math.atan2(Math.sin(ty), Math.cos(ty)) * Math.min(1, dt * 18);
   if (l < m.r + pl.r + 1) {
-    const at = new V3(m.pos.x, m.pos.y + m.h * .6, m.pos.z); pl.sawM = null; pl.sawEnd = .45; pl.vel.multiplyScalar(.12); pl.vel.y = 3; pl.dj = true; FX.burst(at, 50, 8, FX.BLOOD, .1, 1); G.shake = Math.max(G.shake, .7); Snd.play('gib', at, 1); Snd.play('saw', null, 1, .7); hitstop(.09);
+    const at = new V3(m.pos.x, m.pos.y + m.h * .6, m.pos.z); pl.sawM = null; pl.sawEnd = .45; pl.vel.multiplyScalar(.12); pl.vel.y = 3; pl.dj = true; FX.burst(at, 50, 8, FX.BLOOD, .1, 1); G.shake = Math.max(G.shake, .7); Snd.play('gib', at, .4); Snd.play('tranche', null, .75); hitstop(.09);
     const total = [...new Set(Object.keys(pl.has).map(w => WEAPONS[w].ammo))].reduce((s, k, i, A) => s + pl.ammo[k] / AMMO[k][1] / A.length, 0), kind = total < .4 ? 'am' : pl.armor < 90 ? 'ar' : 'am'; // ce qui manque le plus
     for (let i = 0; i < 12; i++) addDrop(kind, at.x, at.y, at.z); UI.medal(kind === 'ar' ? tr('Débité : armure') : tr('Débité : munitions')); hurtMob(m, m.type === 'boss' ? 900 : 9999, pl, null, at);
   } else { pl.vel.copy(d.multiplyScalar(1 / l * 36)); pl.ground = false; World.move(pl, dt); }

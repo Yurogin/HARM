@@ -8,11 +8,11 @@ const Snd = (() => {
 
   // ---------- effets : chaque son est une petite formule ----------
   const SR = 22050, noise = () => Math.random() * 2 - 1;
-  function make(name, dur, f) {
+  function make(name, dur, f, pas = 100) {
     const n = (dur * SR) | 0, b = ctx.createBuffer(1, n, SR), d = b.getChannelData(0), s = { p: 0, l: 0, l2: 0 };
     for (let i = 0; i < n; i++) {
       const t = i / SR, fade = Math.min(1, (n - i) / 200);
-      d[i] = Math.round(Math.max(-1, Math.min(1, f(t, s))) * 100) / 100 * fade; // grain façon 8 bits
+      d[i] = Math.round(Math.max(-1, Math.min(1, f(t, s))) * pas) / pas * fade; // grain façon 8 bits, plus fin pour les sons doux
     }
     buf[name] = b;
   }
@@ -31,9 +31,10 @@ const Snd = (() => {
     make('zap', .2, (t, s) => clip((saw(s, 88 + 60 * noise()) + noise() * .5) * .8));
     make('rail', .9, (t, s) => clip(osc(s, 1700 * E(-t * 7) + 85) * E(-t * 4) + noise() * .8 * E(-t * 28) + S(t * TAU * 57) * .6 * E(-t * 5)));
     make('bounce', .1, (t, s) => osc(s, 340 - t * 1500) * E(-t * 38));
-    make('ric', .16, (t, s) => (noise() * .4 + osc(s, 2400 - t * 7000) * .3) * E(-t * 32));
-    make('hit', .07, (t, s) => osc(s, 1250) * E(-t * 42) * .8);
-    make('killding', .2, (t, s) => (osc(s, t < .05 ? 880 : 1320)) * E(-t * 16));
+    make('ric', .16, (t, s) => low(s, noise(), .5) * 1.1 * E(-t * 48) + osc(s, 1500 - t * 3000) * .12 * E(-t * 26));
+    make('hit', .1, (t, s) => clip(osc(s, 520 * E(-t * 50) + 150) * 1.2 * E(-t * 36) + low(s, noise(), .6) * 1.5 * E(-t * 70) + noise() * .45 * E(-t * 260) + S(t * TAU * 1450) * .16 * E(-t * 60))); // choc mat, petite pointe claire
+    make('killding', .6, (t, s) => { const n = (f, u) => u < 0 ? 0 : (S(u * TAU * f) + .28 * S(u * TAU * f * 4) * E(-u * 45)) * E(-u * 9) * Math.min(1, u * 500); return n(293.7, t) * .5 + n(440, t - .05) * .45; }, 1000); // deux lames de bois
+    make('kill', .4, (t, s) => { s.l2 += (noise() - s.l2) * .5; return clip(osc(s, 260 * E(-t * 24) + 58) * 1.1 * E(-t * 13) + (s.l2 - low(s, s.l2, .09)) * 2.6 * E(-t * 15) * (.5 + .5 * E(-(t % .028) * 90)) + noise() * .6 * E(-t * 170)); }); // coup sourd et craquement
     make('pain', .3, (t, s) => clip(saw(s, 175 - t * 190 + 14 * S(t * 90)) * 1.5 * E(-t * 8) + low(s, noise(), .3) * .5 * E(-t * 10)));
     make('die', 1.1, (t, s) => clip(low(s, saw(s, 170 * E(-t * 1.6) + 12 * S(t * 60)), .3) * 2.2 * E(-t * 2.4)));
     make('jump', .16, (t, s) => low(s, saw(s, 125 + t * 260), .25) * 1.3 * E(-t * 13));
@@ -46,7 +47,7 @@ const Snd = (() => {
     make('empty', .06, () => noise() * .4);
     make('tele', .7, (t, s) => (osc(s, 300 + 900 * Math.abs(S(t * 21))) * .4 + noise() * .15) * E(-t * 4));
     make('pad', .4, (t, s) => osc(s, 130 + t * 1100) * E(-t * 7));
-    make('gib', .5, (t, s) => clip(low(s, noise(), .13 + .12 * S(t * 95)) * 5 * E(-t * 9)));
+    make('gib', .6, (t, s) => { s.l2 += (noise() - s.l2) * (.3 + .16 * S(t * 80)); return clip(osc(s, 130 * E(-t * 15) + 42) * .9 * E(-t * 10) + (s.l2 - low(s, s.l2, .05)) * 3 * E(-t * 7) * (.4 + .6 * E(-(t % .075) * 38))); });
     make('growl', .7, (t, s) => clip(low(s, saw(s, 72 + 16 * S(t * 34)), .3) * 2.4 * S(Math.min(1, t / .7) * Math.PI)));
     make('bark', .3, (t, s) => clip(low(s, saw(s, 240 * E(-t * 5) + 60 * S(t * 120)), .4) * 2.4 * E(-t * 9)));
     make('hiss', .5, (t, s) => (noise() * .35 + osc(s, 640 + 300 * S(t * 38)) * .25) * E(-t * 6));
@@ -56,9 +57,16 @@ const Snd = (() => {
     make('charge', .75, (t, s) => clip((saw(s, 60 + t * 520) * .6 + noise() * .35) * t * 1.6));
     make('thunder', 3, (t, s) => clip(low(s, noise(), .025 + .06 * E(-t * 5)) * 11 * E(-t * 1.4) * (1 + .5 * S(t * 13))));
     make('lava', .5, (t, s) => low(s, noise(), .5) * E(-t * 7));
-    make('saw', .7, (t, s) => clip((saw(s, 74 + 60 * Math.min(1, t * 6) + 8 * S(t * 190)) * 1.4 + noise() * .55) * (.7 + .3 * S(t * 330)) * Math.min(1, (.7 - t) * 8)));
+    // moteur deux-temps : une explosion par tour, et la chaîne qui frotte par-dessus
+    const moteur = (s, f) => { s.p += f / SR; const u = s.p % 1; return low(s, E(-u * 5) * S(u * TAU * 2.5) * 1.9 + noise() * .35 * (.5 + .5 * S(s.p * TAU * 3)), .42); };
+    make('saw', .9, (t, s) => clip(moteur(s, 48 + 74 * (1 - E(-t * 11)) + 5 * S(t * 60)) * 1.9 + noise() * .22 * (.4 + .6 * S(s.p * TAU * 2) ** 2)) * Math.min(1, t * 40, (.9 - t) * 5));
+    make('tranche', .95, (t, s) => { s.l2 += (noise() - s.l2) * .5; return clip(moteur(s, t < .5 ? 50 + 60 * E(-t * 9) + 7 * S(t * 150) : 50 + 75 * (1 - E(-(t - .5) * 9))) * 2 * Math.min(1, .55 + t) + s.l2 * 4 * E(-t * 5) * (.35 + .65 * E(-(t % .036) * 70)) + S(TAU * (45 * t + 9 * (1 - E(-t * 14)))) * .8 * E(-t * 9)) * Math.min(1, (.95 - t) * 4); });
     make('wall', .16, (t, s) => clip(low(s, noise(), .3) * 1.6 * E(-t * 22) + osc(s, 190 - t * 500) * E(-t * 26)));
     make('djump', .22, (t, s) => low(s, noise(), .12 + t * 2) * 1.1 * E(-t * 13) + osc(s, 260 + t * 900) * .25 * E(-t * 16));
+    // menus : discret, boisé
+    make('clic', .08, (t, s) => (osc(s, 330 * E(-t * 40) + 210) * .7 * E(-t * 60) + low(s, noise(), .7) * .5 * E(-t * 300)), 1000);
+    make('ok', .4, (t, s) => { const n = (f, u) => u < 0 ? 0 : (S(u * TAU * f) + .25 * S(u * TAU * f * 4) * E(-u * 60)) * E(-u * 13) * Math.min(1, u * 600); return n(220, t) * .5 + n(329.6, t - .06) * .45 + low(s, noise(), .3) * .5 * E(-t * 200); }, 1000);
+    make('retour', .16, (t, s) => osc(s, 200 + 90 * E(-t * 30)) * .6 * E(-t * 28) + low(s, noise(), .3) * .35 * E(-t * 240), 1000);
     make('horn', 1.8, (t, s) => clip(low(s, saw(s, 73.4) + S(t * TAU * 110), .22) * 2 * Math.min(1, t * 8) * E(-t * 1.4)));
   }
 
@@ -102,7 +110,7 @@ const Snd = (() => {
   function amp(pan) { // tête d'ampli + baffle
     const p = ctx.createStereoPanner(); p.pan.value = pan;
     const out = gain(.16);
-    const head = chain(gain(1), filt('highpass', 110), shaper(9), filt('peaking', 650, 1, -4), filt('peaking', 2400, 1.2, -3), filt('lowpass', 3600), filt('lowpass', 5200), out, p, musLP);
+    const head = chain(gain(1), filt('highpass', 110), shaper(4.5), filt('peaking', 650, 1, -3), filt('peaking', 2400, 1.2, -4), filt('lowpass', 2800), filt('lowpass', 5200), out, p, musLP);
     return { in: head, out };
   }
 
@@ -111,17 +119,17 @@ const Snd = (() => {
   // batterie : x = coup, une colonne par double-croche. arp : notes claires. calm : joué aussi entre les vagues.
   const T = s => s.trim().split(/\s+/);
   const TRACKS = [
-    { name: tr('Bruine glaciale'), bpm: 184, root: 38, order: 'AABBCCDDAABBCCEE', sec: {
+    { name: tr('Bruine glaciale'), bpm: 160, root: 38, order: 'AABBCCDDAABBCCEE', sec: {
       A: { g: '0m 0m 0m 3c - 0m 0m 5c - 0m 0m 6c - 5c - 3c', k: 'x.xx..x.x..x..x.', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.', a: '12 - 19 - 24 - 22 - 19 - 15 - 19 - 17 -' },
       B: { g: '0m 0m 1c - 0m 0m 3c - 0m 0m 8c - 7c - 3c 1c', k: 'xx.xx.x.xx.xx.x.', s: '....x.......x..x', h: 'x.x.x.x.x.x.x.x.', a: '24 19 15 12 24 19 15 12 25 20 17 13 24 19 15 12' },
       C: { g: '8c - - 8c - - 8c - 10c - - 10c - - 10c -', k: 'x..x..x.x..x..x.', s: '....x..x....x.x.', h: 'xxxxxxxxxxxxxxxx', a: '20 24 27 32 27 24 20 24 22 26 29 34 29 26 22 26' },
       D: { g: '12c - - 12c - - 7c - 3c - - 3c - 5c 7c -', k: 'x..x..x.x..x..xx', s: '....x..x....x.x.', h: 'xxxxxxxxxxxxxxxx', a: '24 27 31 36 31 27 24 27 27 31 34 39 34 31 29 26' },
       E: { g: '0c - 0m 3m 0m 7m 0m 10m - 8c - 7c - 3m', k: 'x.x..xx..x.x.x', s: '....x......x..', h: 'x.x.x.x.x.x.x.', a: '24 27 31 34 31 27 24 31 36 34 31 27 26 22' } } },
-    { name: tr('Haut-fourneau'), bpm: 118, root: 36, order: 'AAAABBBBCCAABBCC', sec: {
+    { name: tr('Haut-fourneau'), bpm: 104, root: 36, order: 'AAAABBBBCCAABBCC', sec: {
       A: { g: '0m - 0m 0m - 0m 1c - 0m - 0m 0m 6c - 5c -', k: 'x..x..x.x.x...x.', s: '....x.......x...', h: 'x.xxx.x.x.xxx.x.', a: '24 - - 25 - - 31 - - - 30 - - - 27 -' },
       B: { g: '0c - - - 0m 0m 3c - 0m 0m 1c - 0m 0m 6c -', k: 'x...xxx.xxx.xxx.', s: '....x.......x.x.', h: 'xxxxxxxxxxxxxxxx', a: '12 24 - 12 25 - 12 30 - 12 27 - 12 25 - 24' },
       C: { g: '8c - - - 8m 8m 7c - - - 7m 7m 3c - 1c -', k: 'x..xxx.x..xxx.x.', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.', a: '20 24 27 24 20 24 19 23 26 23 19 23 15 19 13 17' } } },
-    { name: tr('Néon sous la pluie'), bpm: 168, root: 40, order: 'AABBAACCDDBBCCDD', sec: {
+    { name: tr('Néon sous la pluie'), bpm: 146, root: 40, order: 'AABBAACCDDBBCCDD', sec: {
       A: { g: '0c - - 0m 0m 3c - 0m 0m 7c - 0m 0m 5c - -', k: 'x..xx..xx..xx.x.', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.', a: '24 31 36 31 27 31 24 31 26 31 38 31 29 31 27 26' },
       B: { g: '8c - - 8m 8m 8c - - 7c - - 7m 7m 7c - 5c', k: 'x..xx.x.x..xx.x.', s: '....x..x....x...', h: 'xxxxxxxxxxxxxxxx', a: '20 27 32 27 24 27 32 36 19 26 31 26 22 26 31 35' },
       C: { g: '3c - 3c - 3m 3c - 5c - 5c - 5m 5c - 7c -', k: 'x.x.xx.xx.x.xx.x', s: '....x.......x.xx', h: 'x.x.x.x.x.x.x.x.', a: '27 31 34 39 34 31 27 34 29 33 36 41 36 33 29 36' },
@@ -146,18 +154,18 @@ const Snd = (() => {
       if (g !== '-') {
         const semi = parseInt(g), kind = g.slice(-1);
         let len = 1; while (i + len < sec.g.length && sec.g[i + len] === '-') len++;
-        if (hot) { playAt(note(kind, t.root + semi), hum(), gtrL.in, .8, 1.0015, w + len * dt); playAt(note(kind, t.root + semi), hum() + .007, gtrR.in, .8, .9985, w + len * dt); }
+        if (hot) { playAt(note(kind, t.root + semi), hum(), gtrL.in, .6, 1.0015, w + len * dt); playAt(note(kind, t.root + semi), hum() + .007, gtrR.in, .6, .9985, w + len * dt); }
         if (hot || kind === 'c') playAt(note('b', t.root - 12 + semi), w, bassBus, hot ? .8 : .5, 1, w + Math.max(len, hot ? 1 : 3) * dt);
       }
       const a = sec.a[i % sec.a.length];
-      if (a !== '-' && (hot ? 'BCDE'.includes(t.order[mus.sec]) : i % 2 === 0)) playAt(note('a', t.root + 12 + (+a)), hum(), cleanBus, hot ? .34 : .5);
+      if (a !== '-' && (hot || i % 2 === 0)) playAt(note('a', t.root + 12 + (+a)), hum(), cleanBus, .5);
       if (hot) {
-        if (sec.k[i] === 'x') playAt(buf.kick, w, drumBus, .95);
-        if (sec.s[i] === 'x') playAt(buf.snare, w, drumBus, .8);
-        if (i === 0 && mus.sec % 2 === 0) playAt(buf.crash, w, drumBus, .5);
+        if (sec.k[i] === 'x' && sec.k[i - 1] !== 'x') playAt(buf.kick, w, drumBus, .7); // pas de double pédale
+        if (sec.s[i] === 'x') playAt(buf.snare, w, drumBus, .5);
+        if (i === 0 && mus.sec % 4 === 0) playAt(buf.crash, w, drumBus, .25);
       } else if (i % 8 === 0) playAt(buf.kick, w, drumBus, .4);
-      if (sec.h[i] === 'x' && (hot || i % 4 === 0)) playAt(buf.hat, w, drumBus, i % 4 ? .2 : .35);
-      if (hot && mus.sec % 4 === 3 && i >= sec.g.length - 4) playAt(buf.tom, w, drumBus, .6, 1.5 - (i - sec.g.length + 4) * .2);
+      if (sec.h[i] === 'x' && i % (hot ? 2 : 4) === 0) playAt(buf.hat, w, drumBus, i % 4 ? .14 : .24);
+      if (hot && mus.sec % 4 === 3 && i >= sec.g.length - 4) playAt(buf.tom, w, drumBus, .35, 1.5 - (i - sec.g.length + 4) * .2);
       mus.next += dt;
       if (++mus.step >= sec.g.length) { mus.step = 0; if (++mus.sec >= t.order.length) mus.sec = 0; }
     }
@@ -227,22 +235,25 @@ const Snd = (() => {
     bassBus = chain(gain(.8), shaper(2.2), filt('lowpass', 1300), gain(.42), musLP);
     drumBus = gain(.5); drumBus.connect(musLP);
     cleanBus = gain(.8); lead = filt('highpass', 260);
-    const dl = ctx.createDelay(1); dl.delayTime.value = .24; const fb = gain(.28), wet = gain(.25);
+    const dl = ctx.createDelay(1); dl.delayTime.value = .28; const fb = gain(.28), wet = gain(.25);
     cleanBus.connect(lead); lead.connect(musLP); lead.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(musLP);
     makeSfx(); makeDrums();
-    for (const t of TRACKS) for (const k in t.sec) { // tout préparer d'avance : pas d'à-coup en jeu
-      for (const g of t.sec[k].g) if (g !== '-') { note(g.slice(-1), t.root + parseInt(g)); note('b', t.root - 12 + parseInt(g)); }
-      for (const a of t.sec[k].a) if (a !== '-') note('a', t.root + 12 + (+a));
+    const file = []; // notes préparées d'avance, par petits bouts : ni à-coup en jeu, ni premier clic figé
+    for (const t of TRACKS) for (const k in t.sec) {
+      for (const g of t.sec[k].g) if (g !== '-') file.push([g.slice(-1), t.root + parseInt(g)], ['b', t.root - 12 + parseInt(g)]);
+      for (const a of t.sec[k].a) if (a !== '-') file.push(['a', t.root + 12 + (+a)]);
     }
+    const prepare = () => { const t0 = performance.now(); while (file.length && performance.now() - t0 < 6) note(...file.shift()); if (file.length) setTimeout(prepare, 12); }; setTimeout(prepare, 60);
     setInterval(tick, 50);
   }
 
-  const ear = { x: 0, y: 0, z: 0, rx: 1, rz: 0 }, lastPlay = {};
+  const ear = { x: 0, y: 0, z: 0, rx: 1, rz: 0 }, lastPlay = {}, JUSTE = new Set(['killding', 'ok']), GAMME = [0, 3, 5, 7, 10];
   const api = {
     TRACKS, own, mus, init, loadOwn, addFiles, removeOwn, select, next, mute, current, ear, onTrack() {},
     get ownIdx() { return ownIdx; },
     volumes(v) { Object.assign(vol, v); if (!ctx) return; const t = ctx.currentTime; master.gain.setTargetAtTime(vol.master, t, .03); sfxBus.gain.setTargetAtTime(vol.sfx, t, .03); musBus.gain.setTargetAtTime(muted ? 0 : vol.music, t, .03); },
     muffle(on) { if (ctx) musLP.frequency.setTargetAtTime(on ? 420 : 20000, ctx.currentTime, .12); },
+    ton(n) { return 2 ** ((mus.mode === 'game' ? TRACKS[mus.track].root - 38 : 0) / 12 + Math.floor(n / 5) + GAMME[n % 5] / 12); }, // n-ième note de la gamme du morceau
     intensity(v) { mus.want = v; },
     pauseAll(on) { if (!el || mus.mode !== 'own') return; if (on) el.pause(); else if (el.paused && !muted) el.play().catch(() => {}); },
     play(name, pos, v = 1, rate = 1) {
@@ -251,7 +262,7 @@ const Snd = (() => {
       let pan = 0;
       if (pos) { const dx = pos.x - ear.x, dy = pos.y - ear.y, dz = pos.z - ear.z, d = Math.hypot(dx, dy, dz); v *= Math.max(0, 1 - d / 55) ** 1.6; if (v < .01) return; pan = d > .5 ? (dx * ear.rx + dz * ear.rz) / d * .75 : 0; }
       const p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(sfxBus);
-      const s = playAt(buf[name], now, p, v * .6, rate * (.95 + Math.random() * .1)); voices++; s.onended = () => { voices--; p.disconnect(); };
+      const s = playAt(buf[name], now, p, v * .6, rate * (JUSTE.has(name) ? 1 : .95 + Math.random() * .1)); voices++; s.onended = () => { voices--; p.disconnect(); };
     },
   };
   return api;

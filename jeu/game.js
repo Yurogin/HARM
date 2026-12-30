@@ -27,8 +27,8 @@ const UI = (() => {
   let tT;
   function toast(t, big) { const e = $('toast'); e.textContent = t; e.className = 'show' + (big ? ' big' : ''); clearTimeout(tT); tT = setTimeout(() => e.className = '', big ? 2200 : 1500); }
   function medal(t) { const same = medals.find(m => m.t === t); if (same) { same.a = 1.8; return; } medals.push({ t, a: 1.8 }); if (medals.length > 3) medals.shift(); }
-  function hit(m, d, at) { hitT = .14; hitK = 0; if (opt.hitS) Snd.play('hit', null, .45, clamp(1.5 - d / 130, .6, 1.5)); if (!opt.nums) return; if (m.num && m.num.a > .55) { m.num.v += d; m.num.a = .9; m.num.p.copy(at || m.pos); } else { m.num = { v: d, a: .9, p: (at || m.pos).clone(), dx: rnd(-14, 14) }; nums.push(m.num); } }
-  function kill(m, n) { hitT = .28; hitK = 1; Snd.play('killding', null, .5, 1 + Math.min(n, 14) * .05); }
+  function hit(m, d, at) { hitT = .14; hitK = 0; if (opt.hitS) Snd.play('hit', null, .6, clamp(1.5 - d / 130, .6, 1.5)); if (!opt.nums) return; if (m.num && m.num.a > .55) { m.num.v += d; m.num.a = .9; m.num.p.copy(at || m.pos); } else { m.num = { v: d, a: .9, p: (at || m.pos).clone(), dx: rnd(-14, 14) }; nums.push(m.num); } }
+  function kill(m, n) { hitT = .28; hitK = 1; Snd.play('kill', null, .8); Snd.play('killding', null, .75, Snd.ton(clamp(n - 1, 0, 9))); }
   function dir(p) { dirs.push({ p: p.clone(), a: 1.1 }); if (dirs.length > 6) dirs.shift(); }
   // munitions : une cartouche par munition, en arc sous le viseur ; l'arc grandit avec la réserve
   const ROUND = { // largeur, hauteur, pas, dessin [x, y, l, h, couleur]
@@ -341,11 +341,13 @@ const Menu = (() => {
   addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files.length) { if (G.state === 'play') Game.pause(); add(e.dataTransfer.files); } });
   const aide = () => { const L = k => label(bind[k]); return tr("{0} bouger. {1} sauter, encore en l'air pour le double saut, contre un mur pour rebondir (une fois par mur). {2} esquiver. {3} glisser, ou plonger en l'air. {4} tronçonneuse. {5} couper la musique.", ['fwd', 'left', 'back', 'right'].map(L).join(''), L('jump'), L('dash'), L('slide'), L('saw'), L('mute')); }, help = () => { $('help').textContent = aide(); };
   const setup = n => { net = n; pas = 0; show('setup'); $(n ? 'cnext' : 'mgo').focus(); }, title = () => { const b = $(net ? 'mnet' : 'mjouer'); show('main'); b.focus(); };
+  // un son discret par bouton, joué avant l'action
+  document.addEventListener('click', e => { const b = e.target.closest?.('button'); if (!b || b.disabled) return; Snd.init(); Snd.play(b.classList.contains('go') ? 'ok' : /(back|quit)$/.test(b.id) ? 'retour' : 'clic', null, .5); }, true);
   $('mjouer').onclick = () => setup(false); $('mnet').onclick = () => setup(true); $('mback').onclick = retour; $('cprev').onclick = () => tourne(-1); $('cnext').onclick = () => tourne(1); $('mgo').onclick = () => { if (!pas) { pas = 1; return main(); } charge(); Snd.init(); apply(); Game.play(mode, diff); };
   addEventListener('keydown', e => { // clavier des menus
     if (e.defaultPrevented || G.state === 'play') return; const choix = !$('setup').hidden, texte = e.target.nodeName === 'INPUT' && e.target.type === 'text', d = { ArrowLeft: -1, ArrowRight: 1 }[e.code];
     if (e.code === 'Escape') { if (choix) retour(); else if (!$('settings').hidden) $('sback').click(); }
-    else if (texte) return; else if (d && choix) tourne(d); else if (e.code === bind.mute && !e.repeat) mute(!opt.mute);
+    else if (texte) return; else if (d && choix) { tourne(d); Snd.play('clic', null, .5); } else if (e.code === bind.mute && !e.repeat) mute(!opt.mute);
   });
   $('gonet').onclick = () => { charge(); Net.setName($('nick').value); Snd.init(); apply(); Game.online(); }; $('nick').onchange = () => Net.setName($('nick').value);
   const mute = on => { opt.mute = on; store.set('opt', opt); Snd.mute(on); $('son').textContent = on ? tr('♪ Musique : non') : tr('♪ Musique : oui'); };

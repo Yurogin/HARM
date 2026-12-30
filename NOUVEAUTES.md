@@ -15,3 +15,10 @@ Une ligne par nouveauté : `- français // english`.
 - Son moins fatigant : guitares et cymbales adoucies, moins d'écho // Easier on the ears: softer guitars and cymbals, less echo
 - Saut mural : un seul rebond par mur, il faut changer de mur (ou toucher le sol) pour rebondir encore // Wall jump: one bounce per wall, switch walls (or touch the ground) to bounce again
 - Tes propres musiques : trois petits bugs du lecteur corrigés // Your own music: three small player bugs fixed
+
+## 1.0.2
+
+- Kills et impacts : un vrai choc qui claque, et une note qui monte à chaque kill enchaîné // Kills and hits: a real punch, and a note that climbs with every chained kill
+- Tronçonneuse : un vrai moteur, qui force quand il découpe // Chainsaw: a proper engine that strains as it cuts
+- Un petit son discret sur les boutons des menus // A small, quiet sound on menu buttons
+- Musiques plus calmes : plus lentes, guitares et batterie en retrait, notes claires devant // Calmer music: slower, guitars and drums pulled back, clean notes up front

@@ -85,7 +85,7 @@ const Race = { i: 0, t: 0, run: false, ring: null,
   step(dt) {
     const R = World.map.race, c = R[this.i]; if (!this.run && (Math.hypot(pl.vel.x, pl.vel.z) > 1)) this.run = true; if (this.run) this.t += dt; pl.hp = 100; pl.ammo.rock = Math.min(12, pl.ammo.rock + dt * .7);
     const g = this.ring.group; g.position.set(...c); g.rotation.y = G.time * 2; this.ring.mat.uniforms.uL.value.set(1, 1, 1); G.mark = c;
-    if (Math.hypot(pl.pos.x - c[0], pl.pos.z - c[2]) < 2.1 && Math.abs(pl.pos.y - c[1]) < 2.6) { this.last = [...c]; this.i++; Snd.play('killding', null, .8, 1 + this.i * .06); FX.burst(eye(), 24, 6, [0x48a0d8, 0xa0e4f4], .07, .5, 0);
+    if (Math.hypot(pl.pos.x - c[0], pl.pos.z - c[2]) < 2.1 && Math.abs(pl.pos.y - c[1]) < 2.6) { this.last = [...c]; this.i++; Snd.play('killding', null, .8, Snd.ton(Math.min(this.i - 1, 9))); FX.burst(eye(), 24, 6, [0x48a0d8, 0xa0e4f4], .07, .5, 0);
       if (this.i >= R.length) { const k = 'race.' + World.map.id, b = store.get(k, 0), t = this.t; if (!b || t < b) store.set(k, t); G.mark = null; this.i = R.length - 1; return Game.finish(!b || t < b ? tr('Nouveau record') : tr('Arrivée'), this.fmt(t) + (b ? tr(', record précédent {0}', this.fmt(b)) : '') + '.'); } }
     G.top = this.fmt(this.t); G.sub = tr('Balise {0} sur {1}', this.i + 1, R.length);
   } };
